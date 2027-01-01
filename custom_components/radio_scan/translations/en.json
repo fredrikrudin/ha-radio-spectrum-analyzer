@@ -3,15 +3,29 @@
     "step": {
       "user": {
         "title": "Radio Scan",
-        "description": "Adds a one-time scan of Zigbee, Wi-Fi and Bluetooth, and a dashboard card. During a scan, Zigbee devices can respond slowly for about 10 seconds."
+        "description": "Adds a one-time scan of Zigbee, Wi-Fi and Bluetooth, and a dashboard card. During a scan, Zigbee devices can respond slowly for about 10 seconds.",
+        "data": {
+          "show_panel": "Show the control panel in the sidebar"
+        },
+        "data_description": {
+          "show_panel": "A full-size page with the charts, all values and a Scan button. You can change this later in the settings. The dashboard card is always available."
+        }
       }
     }
   },
   "entity": {
-    "button": { "scan": { "name": "Scan" } },
+    "button": {
+      "scan": {
+        "name": "Scan"
+      }
+    },
     "sensor": {
-      "quietest_channel": { "name": "Quietest Zigbee channel" },
-      "last_scan": { "name": "Last scan" }
+      "quietest_channel": {
+        "name": "Quietest Zigbee channel"
+      },
+      "last_scan": {
+        "name": "Last scan"
+      }
     }
   },
   "services": {
@@ -22,6 +36,19 @@
         "duration": {
           "name": "Zigbee scan time",
           "description": "How long to sweep the Zigbee channels. The Wi-Fi scan adds about 5 seconds."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Radio Scan",
+        "data": {
+          "show_panel": "Show the control panel in the sidebar"
+        },
+        "data_description": {
+          "show_panel": "A full-size page with the charts, all values and a Scan button. You can change this later in the settings. The dashboard card is always available."
         }
       }
     }

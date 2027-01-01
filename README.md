@@ -17,7 +17,8 @@ Press a button and see how busy the 2.4 GHz band is, with the Zigbee stick, Wi-F
 - 🔵 **Bluetooth LE devices** heard during the scan.
 - 🎯 **Quietest Zigbee channel**, with your own channel marked.
 - 🕑 **Comparison** with the previous scan.
-- 🃏 **Card** (`custom:radio-scan-card`), bundled.
+- 🖥️ **Control panel** in the sidebar: a full-size page with everything. Optional, chosen at setup.
+- 🃏 **Card** (`custom:radio-scan-card`) for dashboards, bundled.
 
 ---
 
@@ -56,9 +57,21 @@ If one of them is missing, the other two still work and the card says what is wr
 
 **Settings → Devices & services → Add integration → "Radio Scan"**
 
-There is nothing to fill in. Reload the browser afterwards, so the card is loaded.
+Choose if you want **Show the control panel in the sidebar**. Change it later under **Settings → Devices & services → Radio Scan → ⚙**.
 
-## 4. The card
+Reload the browser afterwards, so the card is loaded.
+
+If you update from 0.1.0, the panel is off until you turn it on under ⚙.
+
+## 4. The control panel
+
+<img src="docs/panel.png" width="800" alt="The control panel with key figures, Wi-Fi networks, radio energy and tables">
+
+*Simulated radios.*
+
+**Radio Scan** in the sidebar shows the key figures, large charts and all values in tables. Choose how long Zigbee is measured (5, 10, 20 or 30 seconds) and select **Scan**. All users can see the page. It works on a phone too.
+
+## 5. The card
 
 It is loaded automatically. Pick **Radio Scan** in the card picker, or:
 
@@ -73,7 +86,7 @@ type: custom:radio-scan-card
 
 Select **Scan** to start. Hover over a bar or a network for its values, or open the lists at the bottom.
 
-## 5. Reading the result
+## 6. Reading the result
 
 - **Energy is everything on the band**: Wi-Fi, Bluetooth, Zigbee and microwave ovens. It doesn't say which one it is, but a busy area under a Wi-Fi network is probably that network.
 - **Your own channel** includes your own Zigbee traffic, so it can look busier than it is.
@@ -84,13 +97,13 @@ Select **Scan** to start. Hover over a bar or a network for its values, or open 
 > [!IMPORTANT]
 > Scan a few times, also in the evening, before you change Zigbee channel. Some devices may have to be paired again after a change.
 
-## 6. What happens to Zigbee during a scan
+## 7. What happens to Zigbee during a scan
 
 While the stick measures, it isn't listening on your own channel. Commands can be delayed or fail, and sensor reports can be missed, for about 10 seconds. There is a short pause on your own channel between sweeps to reduce this.
 
 Wi-Fi is scanned after Zigbee. The Wi-Fi scan transmits close to the stick and would otherwise show up in the measurement.
 
-## 7. Entities and actions
+## 8. Entities and actions
 
 | Entity | |
 |---|---|
@@ -113,15 +126,16 @@ actions:
 
 The last two results are saved. The measurements aren't written to the history database.
 
-## 8. Privacy
+## 9. Privacy
 
-Everything stays in your Home Assistant. The names of nearby Wi-Fi networks and Bluetooth devices are saved with the last two results and can be seen by users who can open the card.
+Everything stays in your Home Assistant. The names of nearby Wi-Fi networks and Bluetooth devices are saved with the last two results and can be seen by users who can open the card or the control panel.
 
 ## Troubleshooting
 
 - **"ZHA is not set up or not running"** – Radio Scan uses ZHA's connection to the stick. Check that ZHA works.
 - **"This Zigbee stick does not support energy scans"** – the stick or its firmware can't measure energy.
 - **"Wi-Fi scanning needs Home Assistant OS"** – container installations can't scan Wi-Fi.
+- **The control panel isn't in the sidebar** – turn it on under ⚙ on the integration, then reload the browser.
 - **The card isn't in the card picker** – reload the browser and clear its cache.
 - **It stopped working after a Home Assistant update** – the scan uses ZHA's internal functions, which can change. Please open an issue with the `radio_scan` lines from the log.
 
@@ -150,3 +164,5 @@ All changes per version are in [CHANGELOG.md](CHANGELOG.md) (Swedish: [CHANGELOG
 ## License
 
 [CC BY-NC 4.0](LICENSE) – free to use, share and adapt for non-commercial purposes with attribution.
+
+Icon `mdi:signal` from [Material Design Icons](https://pictogrammers.com/library/mdi/).

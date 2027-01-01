@@ -1,7 +1,11 @@
 """Constants for Radio Scan."""
 
 DOMAIN = "radio_scan"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+
+CONF_SHOW_PANEL = "show_panel"
+PANEL_URL_PATH = "radio-scan"
+ICON = "mdi:signal"
 
 CARD_URL = "/radio_scan/radio-scan-card.js"
 

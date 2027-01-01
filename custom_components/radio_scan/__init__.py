@@ -4,8 +4,11 @@ from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.components import websocket_api
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components import panel_custom, websocket_api
+from homeassistant.components.frontend import (
+    add_extra_js_url,
+    async_remove_panel,
+)
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -23,15 +26,19 @@ from homeassistant.helpers.typing import ConfigType
 from .const import (
     ATTR_DURATION,
     CARD_URL,
+    CONF_SHOW_PANEL,
     DEFAULT_DURATION,
     DOMAIN,
+    ICON,
     MAX_DURATION,
     MIN_DURATION,
+    PANEL_URL_PATH,
     VERSION,
 )
 from .scanner import RadioScanner
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+MODULE_URL = f"{CARD_URL}?v={VERSION}"
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR]
 
 type RadioScanConfigEntry = ConfigEntry[RadioScanner]
@@ -63,7 +70,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             )
         ]
     )
-    add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
+    add_extra_js_url(hass, MODULE_URL)
     websocket_api.async_register_command(hass, ws_subscribe)
 
     async def handle_scan(call: ServiceCall) -> ServiceResponse:
@@ -86,6 +93,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: RadioScanConfigEntry) ->
     await scanner.async_load()
     entry.runtime_data = scanner
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Entries from 0.1.0 have no choice stored; they stay without the panel.
+    if entry.options.get(CONF_SHOW_PANEL, False):
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=PANEL_URL_PATH,
+            webcomponent_name="radio-scan-panel",
+            sidebar_title="Radio Scan",
+            sidebar_icon=ICON,
+            module_url=MODULE_URL,
+        )
+        entry.async_on_unload(
+            lambda: async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+        )
     return True
 
 

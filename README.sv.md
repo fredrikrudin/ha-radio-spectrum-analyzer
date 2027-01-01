@@ -17,9 +17,10 @@ Tryck på en knapp och se hur upptaget 2,4 GHz-bandet är, med den Zigbee-sticka
 - 🔵 **Bluetooth LE-enheter** som hörs under skanningen.
 - 🎯 **Lugnaste Zigbee-kanalen**, med din egen kanal markerad.
 - 🕑 **Jämförelse** med förra skanningen.
-- 🃏 **Kort** (`custom:radio-scan-card`) som följer med.
+- 🖥️ **Kontrollpanel** i sidomenyn: en sida i full storlek med allt. Valfri, väljs vid installationen.
+- 🃏 **Kort** (`custom:radio-scan-card`) för instrumentpaneler, följer med.
 
-Texterna i kortet och integrationen är tills vidare bara på engelska.
+Texterna i kortet, panelen och integrationen är tills vidare bara på engelska.
 
 ---
 
@@ -58,9 +59,21 @@ Om något av dem saknas fungerar de andra två ändå, och kortet visar vad som 
 
 **Inställningar → Enheter och tjänster → Lägg till integration → "Radio Scan"**
 
-Det finns inget att fylla i. Ladda om webbläsaren efteråt, så att kortet läses in.
+Välj om du vill ha **Show the control panel in the sidebar** (visa kontrollpanelen i sidomenyn). Ändra det senare under **Inställningar → Enheter och tjänster → Radio Scan → ⚙**.
 
-## 4. Kortet
+Ladda om webbläsaren efteråt, så att kortet läses in.
+
+Om du uppdaterar från 0.1.0 är panelen av tills du slår på den under ⚙.
+
+## 4. Kontrollpanelen
+
+<img src="docs/panel.png" width="800" alt="Kontrollpanelen med nyckeltal, wifi-nät, radioenergi och tabeller">
+
+*Simulerade radioenheter.*
+
+**Radio Scan** i sidomenyn visar nyckeltal, stora diagram och alla värden i tabeller. Välj hur länge Zigbee ska mätas (5, 10, 20 eller 30 sekunder) och välj **Scan**. Alla användare kan se sidan. Den fungerar även i mobilen.
+
+## 5. Kortet
 
 Det läses in automatiskt. Välj **Radio Scan** i kortväljaren, eller:
 
@@ -75,7 +88,7 @@ type: custom:radio-scan-card
 
 Välj **Scan** för att starta. Håll pekaren över en stapel eller ett nät för att se värdena, eller öppna listorna längst ner.
 
-## 5. Tolka resultatet
+## 6. Tolka resultatet
 
 - **Energin är allt som sänder på bandet**: wifi, Bluetooth, Zigbee och mikrovågsugnar. Den visar inte vilket det är, men ett upptaget område under ett wifi-nät är troligen det nätet.
 - **Din egen kanal** innehåller din egen Zigbee-trafik och kan därför se mer upptagen ut än den är.
@@ -86,13 +99,13 @@ Välj **Scan** för att starta. Håll pekaren över en stapel eller ett nät fö
 > [!IMPORTANT]
 > Skanna några gånger, även på kvällen, innan du byter Zigbee-kanal. Vissa enheter kan behöva parkopplas igen efter ett byte.
 
-## 6. Vad som händer med Zigbee under en skanning
+## 7. Vad som händer med Zigbee under en skanning
 
 När stickan mäter lyssnar den inte på din egen kanal. Kommandon kan bli fördröjda eller misslyckas, och sensorvärden kan utebli, i ungefär 10 sekunder. Mellan svepen går stickan tillbaka till din kanal en kort stund för att minska det.
 
 Wifi skannas efter Zigbee. Wifi-skanningen sänder nära stickan och skulle annars synas i mätningen.
 
-## 7. Entiteter och åtgärder
+## 8. Entiteter och åtgärder
 
 | Entitet | |
 |---|---|
@@ -115,15 +128,16 @@ actions:
 
 De två senaste resultaten sparas. Mätvärdena skrivs inte till historikdatabasen.
 
-## 8. Integritet
+## 9. Integritet
 
-Allt stannar i din Home Assistant. Namnen på wifi-nät och Bluetooth-enheter i närheten sparas med de två senaste resultaten och kan ses av användare som kan öppna kortet.
+Allt stannar i din Home Assistant. Namnen på wifi-nät och Bluetooth-enheter i närheten sparas med de två senaste resultaten och kan ses av användare som kan öppna kortet eller kontrollpanelen.
 
 ## Felsökning
 
 - **"ZHA is not set up or not running"** – Radio Scan använder ZHA:s anslutning till stickan. Kontrollera att ZHA fungerar.
 - **"This Zigbee stick does not support energy scans"** – stickan eller dess firmware kan inte mäta energi.
 - **"Wi-Fi scanning needs Home Assistant OS"** – containerinstallationer kan inte skanna wifi.
+- **Kontrollpanelen finns inte i sidomenyn** – slå på den under ⚙ på integrationen och ladda om webbläsaren.
 - **Kortet finns inte i kortväljaren** – ladda om webbläsaren och töm dess cache.
 - **Det slutade fungera efter en uppdatering av Home Assistant** – skanningen använder ZHA:s interna funktioner, som kan ändras. Skapa gärna ett ärende med `radio_scan`-raderna från loggen.
 
@@ -152,3 +166,5 @@ Alla ändringar per version finns i [CHANGELOG.sv.md](CHANGELOG.sv.md) (engelska
 ## Licens
 
 [CC BY-NC 4.0](LICENSE) – fritt att använda, dela och anpassa för icke-kommersiella ändamål med angivande av upphov.
+
+Ikonen `mdi:signal` kommer från [Material Design Icons](https://pictogrammers.com/library/mdi/).

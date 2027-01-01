@@ -12,6 +12,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 import homeassistant.components.bluetooth  # noqa: F401
+from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 
@@ -202,16 +203,46 @@ async def test_everything_fails(hass, monkeypatch):
     assert not entry.runtime_data.running
 
 
-async def test_config_flow(hass):
-    result = await hass.config_entries.flow.async_init(
-        "radio_scan", context={"source": "user"}
-    ) if await _deps(hass) else None
-    assert result["type"] == "form"
-
-
 async def _deps(hass):
     hass.config.components.add("frontend")
+    hass.data["frontend_extra_module_url"] = MagicMock()
     return await async_setup_component(hass, "http", {})
+
+
+def panels(hass):
+    return hass.data.get(DATA_PANELS, {})
+
+
+@pytest.mark.parametrize("show", [True, False])
+async def test_panel_is_a_choice_at_setup_and_later(hass, show):
+    await _deps(hass)
+    flow = await hass.config_entries.flow.async_init(
+        "radio_scan", context={"source": "user"}
+    )
+    assert flow["type"] == "form"
+    done = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"show_panel": show}
+    )
+    await hass.async_block_till_done()
+    entry = done["result"]
+    assert ("radio-scan" in panels(hass)) is show
+    if show:
+        assert panels(hass)["radio-scan"].sidebar_icon == "mdi:signal"
+
+    options = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(
+        options["flow_id"], {"show_panel": not show}
+    )
+    await hass.async_block_till_done()
+    assert ("radio-scan" in panels(hass)) is not show
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert "radio-scan" not in panels(hass)
+
+
+async def test_entry_from_first_version_has_no_panel(hass):
+    await setup(hass)
+    assert "radio-scan" not in panels(hass)
 
 
 def test_helpers():

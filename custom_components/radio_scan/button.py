@@ -6,7 +6,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RadioScanConfigEntry
-from .const import DEFAULT_DURATION, DOMAIN
+from .const import DEFAULT_DURATION, DOMAIN, ICON
 
 
 async def async_setup_entry(
@@ -23,7 +23,7 @@ class ScanButton(ButtonEntity):
 
     _attr_has_entity_name = True
     _attr_translation_key = "scan"
-    _attr_icon = "mdi:radar"
+    _attr_icon = ICON
 
     def __init__(self, entry: RadioScanConfigEntry) -> None:
         """Initialise."""
