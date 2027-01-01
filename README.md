@@ -1,53 +1,152 @@
-# Radio Scan for Home Assistant
+# ha-radio-spectrum-analyzer – Radio Scan for Home Assistant
 
-Press a button and see how busy the 2.4 GHz band is. The scan takes about 15 seconds and uses hardware you already have.
+🇬🇧 **English** · 🇸🇪 [Svenska](README.sv.md)
+
+Press a button and see how busy the 2.4 GHz band is, with the Zigbee stick, Wi-Fi and Bluetooth your Home Assistant already has. A scan takes about 15 seconds.
+
+> **Note:** This is an independent hobby project and an early version. It is tested with simulated radios on Home Assistant 2026.10, **not yet on real hardware**. See the [disclaimer](#disclaimer).
+>
+> Please open an issue if something looks wrong.
 
 <img src="docs/preview.png" width="360" alt="The Radio Scan card with Wi-Fi networks and radio energy per Zigbee channel">
 
 *The picture shows made-up data.*
 
-> **Status: 0.1.0, early test version.** Tested with simulated radios on Home Assistant 2026.10.4, not yet on real hardware.
+- 📊 **Radio energy** on Zigbee channels 11–26, average and peak, measured by your Zigbee stick through ZHA. The bars update during the scan.
+- 📶 **Wi-Fi networks** with channel and signal, on the same frequency scale as the bars.
+- 🔵 **Bluetooth LE devices** heard during the scan.
+- 🎯 **Quietest Zigbee channel**, with your own channel marked.
+- 🕑 **Comparison** with the previous scan.
+- 🃏 **Card** (`custom:radio-scan-card`), bundled.
 
-| What | Source |
+---
+
+## 1. Before you start
+
+| What | Needs |
 |---|---|
-| Radio energy on Zigbee channels 11-26, average and peak | Your Zigbee stick, through ZHA |
-| Wi-Fi networks, channel and signal | The Pi's built-in Wi-Fi (needs Home Assistant OS) |
-| Bluetooth LE devices heard | Home Assistant's Bluetooth integration |
+| Radio energy | **ZHA** and a Zigbee stick that supports energy scans. Zigbee2MQTT isn't supported. |
+| Wi-Fi networks | Home Assistant OS and a built-in Wi-Fi adapter, for example a Raspberry Pi 4 |
+| Bluetooth | Home Assistant's Bluetooth integration |
 
-If one source is unavailable, the other two still work and the card says what is missing.
+If one of them is missing, the other two still work and the card says what is wrong.
 
-## Install
+## 2. Install the integration
 
-1. In HACS, open **Custom repositories**, add `https://github.com/fredrikrudin/ha-radio-spectrum-analyzer` with the type **Integration**, and download **Radio Scan**. Or copy `custom_components/radio_scan` into `config/custom_components` yourself.
-2. Restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration** and choose **Radio Scan**.
-4. Reload the browser, edit a dashboard and add the **Radio Scan** card. The card file loads by itself; no dashboard resource is needed.
+### Option A – Marketplace (Home Assistant 2026.11 and later, recommended)
+
+1. Go to **Settings → Marketplace**.
+2. Select **Add from link** in the upper right corner.
+3. Enter `fredrikrudin/ha-radio-spectrum-analyzer` and select **Add**. If asked for a type, choose **Integration**.
+4. Install **Radio Scan** and restart Home Assistant.
+
+### Option A2 – HACS (Home Assistant 2026.10)
+
+1. Open **HACS** → menu (⋮) → **Custom repositories**.
+2. Add `https://github.com/fredrikrudin/ha-radio-spectrum-analyzer` with type **Integration**.
+3. Search for **Radio Scan**, click **Download** and restart Home Assistant.
+
+### Option B – manual
+
+1. Download the repository.
+2. Copy `custom_components/radio_scan` to `<config>/custom_components/`.
+3. Restart Home Assistant.
+
+## 3. Setup guide
+
+**Settings → Devices & services → Add integration → "Radio Scan"**
+
+There is nothing to fill in. Reload the browser afterwards, so the card is loaded.
+
+## 4. The card
+
+It is loaded automatically. Pick **Radio Scan** in the card picker, or:
 
 ```yaml
 type: custom:radio-scan-card
-title: Radio scan   # optional
-duration: 10        # optional, seconds of Zigbee scanning, 3-30
 ```
 
-## Entities and action
+| Option | Default | |
+|---|---|---|
+| `title` | Radio scan | |
+| `duration` | 10 | Seconds of Zigbee measuring, 3–30. Wi-Fi adds about 5 seconds. |
 
-- `button.radio_scan_scan`
-- `sensor.radio_scan_quietest_zigbee_channel`
-- `sensor.radio_scan_last_scan`
-- Action `radio_scan.scan`, which can return the full result to a script
+Select **Scan** to start. Hover over a bar or a network for its values, or open the lists at the bottom.
 
-The last two results are kept. The spectrum is not written to the recorder.
+## 5. Reading the result
 
-## Good to know
+- **Energy is everything on the band**: Wi-Fi, Bluetooth, Zigbee and microwave ovens. It doesn't say which one it is, but a busy area under a Wi-Fi network is probably that network.
+- **Your own channel** includes your own Zigbee traffic, so it can look busier than it is.
+- **Energy is a relative percentage.** Different makes of stick use different scales, so don't compare two sticks.
+- **Channel 26** is never suggested, because many devices transmit weakly on it or don't support it.
+- **Wi-Fi networks** are drawn 20 MHz wide, because the scan doesn't give the real width. Signal is a percentage, not dBm.
 
-- While the stick is measuring it is not listening on your own channel. Commands can be delayed or fail, and sensor reports can be missed.
-- Energy is a relative percentage. Sticks from different makers use different scales, so do not compare them.
-- Energy includes everything on the band: Wi-Fi, Bluetooth, Zigbee and microwave ovens. Your own Zigbee channel includes your own traffic.
-- Channel 26 is never suggested, because many devices transmit weakly on it or do not support it.
-- Wi-Fi networks are drawn 20 MHz wide, because the scan does not report the real width.
-- Wi-Fi is scanned after Zigbee, not at the same time, because the Pi's own Wi-Fi scan would show up in the measurement.
-- The Zigbee scan uses ZHA internals, so a Home Assistant update can break it.
+> [!IMPORTANT]
+> Scan a few times, also in the evening, before you change Zigbee channel. Some devices may have to be paired again after a change.
 
-## Tests
+## 6. What happens to Zigbee during a scan
 
-`pip install pytest-homeassistant-custom-component bellows` and run `pytest`.
+While the stick measures, it isn't listening on your own channel. Commands can be delayed or fail, and sensor reports can be missed, for about 10 seconds. There is a short pause on your own channel between sweeps to reduce this.
+
+Wi-Fi is scanned after Zigbee. The Wi-Fi scan transmits close to the stick and would otherwise show up in the measurement.
+
+## 7. Entities and actions
+
+| Entity | |
+|---|---|
+| `button.radio_scan_scan` | Starts a scan. |
+| `sensor.radio_scan_quietest_zigbee_channel` | From the last scan. |
+| `sensor.radio_scan_last_scan` | Time of the last scan. |
+
+The action `radio_scan.scan` takes `duration` and can return the whole result:
+
+```yaml
+actions:
+  - action: radio_scan.scan
+    data:
+      duration: 10
+    response_variable: scan
+  - action: notify.mobile_app_my_phone
+    data:
+      message: "Quietest Zigbee channel: {{ scan.zigbee.quietest_channel | default('unknown') }}"
+```
+
+The last two results are saved. The measurements aren't written to the history database.
+
+## 8. Privacy
+
+Everything stays in your Home Assistant. The names of nearby Wi-Fi networks and Bluetooth devices are saved with the last two results and can be seen by users who can open the card.
+
+## Troubleshooting
+
+- **"ZHA is not set up or not running"** – Radio Scan uses ZHA's connection to the stick. Check that ZHA works.
+- **"This Zigbee stick does not support energy scans"** – the stick or its firmware can't measure energy.
+- **"Wi-Fi scanning needs Home Assistant OS"** – container installations can't scan Wi-Fi.
+- **The card isn't in the card picker** – reload the browser and clear its cache.
+- **It stopped working after a Home Assistant update** – the scan uses ZHA's internal functions, which can change. Please open an issue with the `radio_scan` lines from the log.
+
+## Development
+
+```bash
+pip install pytest-homeassistant-custom-component bellows
+pytest
+```
+
+The tests also need the packages that Home Assistant's ZHA and Bluetooth integrations use.
+
+## Disclaimer
+
+Radio Scan is an independent, non-commercial hobby project.
+
+- It is **not developed, endorsed, sponsored or supported** by the Open Home Foundation, Nabu Casa or any maker of Zigbee sticks. Names are used only to describe what it works with.
+- It is **not a measuring instrument**. The values are a guide for choosing a channel.
+- Don't run a scan while something important depends on Zigbee, such as an alarm or a lock.
+- The software is provided without warranty.
+
+## Changelog
+
+All changes per version are in [CHANGELOG.md](CHANGELOG.md) (Swedish: [CHANGELOG.sv.md](CHANGELOG.sv.md)).
+
+## License
+
+[CC BY-NC 4.0](LICENSE) – free to use, share and adapt for non-commercial purposes with attribution.
