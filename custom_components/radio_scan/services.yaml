@@ -1,0 +1,9 @@
+scan:
+  fields:
+    duration:
+      default: 10
+      selector:
+        number:
+          min: 3
+          max: 30
+          unit_of_measurement: s

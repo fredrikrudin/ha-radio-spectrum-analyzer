@@ -1,0 +1,14 @@
+{
+  "domain": "radio_scan",
+  "name": "Radio Scan",
+  "after_dependencies": ["bluetooth", "hassio", "zha"],
+  "codeowners": ["@fredrikrudin"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/fredrikrudin/ha-radio-spectrum-analyzer",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/fredrikrudin/ha-radio-spectrum-analyzer/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
